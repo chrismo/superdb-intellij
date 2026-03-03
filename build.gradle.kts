@@ -12,18 +12,15 @@ group = "org.clabs"
 
 // Versioning scheme: <superdb-version>.<plugin-release>
 //
-// The first two parts mirror the SuperDB version this plugin is built against.
-// The third part is the plugin-specific release number, starting at 0.
+// Four-part version: major.minor.patch.plugin-release
+// The first three parts mirror the SuperDB/super version this plugin is built against.
+// The fourth part is the plugin-specific release number, starting at 0.
 //
-// Pre-release era (current):
-//   SuperDB uses 0.5MMDD (e.g., 0.51222 for Dec 22, 2025)
-//   Plugin: 0.51222.0, 0.51222.1, etc.
+// Examples:
+//   SuperDB 0.2.0 → Plugin: 0.2.0.0, 0.2.0.1, etc.
+//   SuperDB 1.0.0 → Plugin: 1.0.0.0, 1.0.0.1, etc.
 //
-// Post-release era (when SuperDB ships 1.0+):
-//   SuperDB uses standard semver (e.g., 1.0.0, 1.1.0)
-//   Plugin: 1.0.0.0, 1.0.0.1, etc. (four parts: major.minor.patch.plugin-release)
-//
-// Version is derived from git tags (e.g., v0.51222.0).
+// Version is derived from git tags (e.g., v0.2.0.0).
 // Use ./build.sh release <version> to create a release tag.
 // Dev builds show: <version>-dev+<commit> or "0.0.0-dev" if no tags exist.
 //
@@ -35,10 +32,10 @@ val gitDescribe: Provider<String> = providers.exec {
 
 val gitVersion: Provider<String> = gitDescribe.map { output ->
     when {
-        // Exact tag match: v0.51222.0 -> 0.51222.0
+        // Exact tag match: v0.2.0.0 -> 0.2.0.0
         output.matches(Regex("^v[0-9].*")) && !output.contains("-") ->
             output.removePrefix("v")
-        // Commits after tag: v0.51222.0-3-gabcdef -> 0.51222.0-dev+abcdef
+        // Commits after tag: v0.2.0.0-3-gabcdef -> 0.2.0.0-dev+abcdef
         output.matches(Regex("^v[0-9].*-[0-9]+-g[a-f0-9]+$")) -> {
             val parts = output.split("-")
             val baseVersion = parts[0].removePrefix("v")

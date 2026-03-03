@@ -4,7 +4,7 @@
 # Usage: ./scripts/download-all-platforms.sh [version]
 #   version: Release version tag (default: latest)
 #
-# Supports: gh (GitHub CLI) preferred, falls back to curl + super
+# Supports: gh (GitHub CLI) preferred, falls back to curl + super, or curl alone
 
 set -euo pipefail
 
@@ -17,7 +17,6 @@ PLATFORMS=(
     "linux-arm64"
     "darwin-amd64"
     "darwin-arm64"
-    "windows-amd64"
 )
 
 mkdir -p "$OUTPUT_DIR"
@@ -50,9 +49,6 @@ elif command -v super &> /dev/null; then
 
     for platform in "${PLATFORMS[@]}"; do
         binary_name="superdb-lsp-${platform}"
-        if [[ "$platform" == windows-* ]]; then
-            binary_name="${binary_name}.exe"
-        fi
 
         url=$(echo "$RELEASE_JSON" | super -f text -c "assets | where name == \"$binary_name\" | browser_download_url" 2>/dev/null || true)
 
@@ -60,12 +56,62 @@ elif command -v super &> /dev/null; then
             echo "  Downloading $binary_name..."
             curl -sSL -o "${OUTPUT_DIR}/${binary_name}" "$url"
         else
-            echo "  ⚠ No binary found for $platform"
+            echo "  Warning: No binary found for $platform"
         fi
     done
+
+# Fallback to curl (no gh or super needed)
+elif command -v curl &> /dev/null; then
+    echo "Downloading LSP binaries from $LSP_REPO using curl..."
+
+    # Build auth header if token is available
+    AUTH_HEADER=""
+    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+        AUTH_HEADER="-H \"Authorization: token $GITHUB_TOKEN\""
+    fi
+
+    # If version is specified, download directly without API call
+    if [[ -n "$VERSION" && "$VERSION" != "latest" ]]; then
+        DOWNLOADED_VERSION="$VERSION"
+        echo "  Using version: $DOWNLOADED_VERSION"
+
+        for platform in "${PLATFORMS[@]}"; do
+            binary_name="superdb-lsp-${platform}"
+            url="https://github.com/${LSP_REPO}/releases/download/${DOWNLOADED_VERSION}/${binary_name}"
+            echo "  Downloading $binary_name..."
+            if ! curl -sSL -f -o "${OUTPUT_DIR}/${binary_name}" "$url"; then
+                echo "  Warning: Failed to download $binary_name"
+            fi
+        done
+    else
+        # Need API to resolve "latest"
+        API_URL="https://api.github.com/repos/${LSP_REPO}/releases/latest"
+
+        RELEASE_JSON=$(curl -sS ${AUTH_HEADER} -H "Accept: application/vnd.github+json" "$API_URL")
+        DOWNLOADED_VERSION=$(echo "$RELEASE_JSON" | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+
+        if [[ -z "$DOWNLOADED_VERSION" ]]; then
+            echo "Error: Could not determine release version from API response" >&2
+            echo "  (Hint: set GITHUB_TOKEN to avoid rate limits, or pass a specific version)" >&2
+            exit 1
+        fi
+        echo "  Resolved version: $DOWNLOADED_VERSION"
+
+        for platform in "${PLATFORMS[@]}"; do
+            binary_name="superdb-lsp-${platform}"
+
+            url=$(echo "$RELEASE_JSON" | grep -o "\"browser_download_url\"[[:space:]]*:[[:space:]]*\"[^\"]*${binary_name}[^\"]*\"" | head -1 | sed 's/.*"\(http[^"]*\)".*/\1/')
+
+            if [[ -n "$url" ]]; then
+                echo "  Downloading $binary_name..."
+                curl -sSL -o "${OUTPUT_DIR}/${binary_name}" "$url"
+            else
+                echo "  Warning: No binary found for $platform"
+            fi
+        done
+    fi
 else
-    echo "Error: Neither 'gh' nor 'super' command found." >&2
-    echo "Install GitHub CLI (gh) or SuperDB CLI (super) to download LSP binaries." >&2
+    echo "Error: No download tool available (need gh, super, or curl)." >&2
     exit 1
 fi
 

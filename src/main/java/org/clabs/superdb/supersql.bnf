@@ -197,6 +197,7 @@
     BIGINT = 'BIGINT'
     BOOLEAN = 'BOOLEAN'
     BYTEA = 'BYTEA'
+    CHARACTER = 'CHARACTER'
     CHAR = 'CHAR'
     CIDR = 'CIDR'
     FLOAT = 'FLOAT'
@@ -760,7 +761,7 @@ primitive_type ::= UINT8 | UINT16 | UINT32 | UINT64
                  | BYTES_TYPE | IP_TYPE | NET_TYPE | NULL
                  | postgres_type
 
-private postgres_type ::= BIGINT | BOOLEAN | BYTEA | CHAR | CIDR | FLOAT | INT
+private postgres_type ::= BIGINT | BOOLEAN | BYTEA | CHARACTER | CHAR | CIDR | FLOAT | INT
                         | INTEGER | INET | REAL | SMALLINT | TEXT | VARCHAR
                         | DATE_KW | TIMESTAMP_KW | INTERVAL
 
@@ -807,7 +808,7 @@ private any_keyword ::= keyword_as_name
     | FLOAT16 | FLOAT32 | FLOAT64
     // PostgreSQL types
     | TEXT | VARCHAR | INTEGER | CHAR | REAL | SMALLINT | BIGINT
-    | BOOLEAN | BYTEA | CIDR | INET | FLOAT | INT
+    | BOOLEAN | BYTEA | CHARACTER | CIDR | INET | FLOAT | INT
 
 record_type ::= LBRACE type_field_list? RBRACE
 

@@ -21,7 +21,6 @@ detect_platform() {
     case "$(uname -s)" in
         Linux*)  os="linux" ;;
         Darwin*) os="darwin" ;;
-        MINGW*|MSYS*|CYGWIN*) os="windows" ;;
         *)       echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
     esac
 
@@ -66,16 +65,10 @@ get_release_url() {
         exit 1
     fi
 
-    # LSP binary naming convention: superdb-lsp-{os}-{arch}
-    local binary_suffix=""
-    if [[ "$platform" == windows-* ]]; then
-        binary_suffix=".exe"
-    fi
-
     # Try to find matching asset (primary: superdb-lsp-*, fallback: super-lsp-*)
-    for pattern in "superdb-lsp-${platform}${binary_suffix}" \
-                   "super-lsp-${platform}${binary_suffix}" \
-                   "supersql-lsp-${platform}${binary_suffix}"; do
+    for pattern in "superdb-lsp-${platform}" \
+                   "super-lsp-${platform}" \
+                   "supersql-lsp-${platform}"; do
         asset_url=$(echo "$release_data" | grep -o "\"browser_download_url\"[[:space:]]*:[[:space:]]*\"[^\"]*${pattern}[^\"]*\"" | head -1 | sed 's/.*"\(http[^"]*\)".*/\1/')
         if [[ -n "$asset_url" ]]; then
             echo "$asset_url"
@@ -125,9 +118,6 @@ main() {
     url=$(get_release_url "$VERSION" "$platform")
 
     local binary_name="super-lsp"
-    if [[ "$platform" == windows-* ]]; then
-        binary_name="super-lsp.exe"
-    fi
 
     download_lsp "$url" "${OUTPUT_DIR}/${binary_name}"
 

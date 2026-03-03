@@ -22,15 +22,16 @@ Download the latest LSP binary - this determines the plugin version:
 ./scripts/download-all-platforms.sh latest
 ```
 
-Extract version info from the LSP binary:
+Extract version info from the LSP binary (use whichever platform binary is available):
 ```bash
-./src/main/resources/lsp/superdb-lsp-darwin-arm64 --version
+./src/main/resources/lsp/superdb-lsp-linux-amd64 --version
+# or: ./src/main/resources/lsp/superdb-lsp-darwin-arm64 --version
 ```
 
-Expected format: `0.51231.0+abc1234` (semver with brimdata/super commit as build metadata)
+Expected format: `0.2.0.0+39d3320` (four-part version with brimdata/super commit as build metadata)
 
-- Version before `+` → plugin version for CHANGELOG (e.g., `0.51231.0`)
-- SHA after `+` → brimdata/super commit to sync grammar from (e.g., `abc1234`)
+- Version before `+` → plugin version for CHANGELOG (e.g., `0.2.0.0`)
+- SHA after `+` → brimdata/super commit to sync grammar from (e.g., `39d3320`)
 
 **If version doesn't contain `+`:** STOP and inform the user that the LSP needs to be rebuilt with the commit SHA embedded. Do NOT fall back to brimdata/super main branch - this would break the guarantee that grammar matches the LSP.
 
@@ -272,9 +273,9 @@ After completion, provide a summary:
 ## Sync Complete
 
 ### Versions
-- LSP version: X.YMMDD.Z
+- LSP version: X.Y.Z.N
 - brimdata/super commit: <sha>
-- Plugin version: X.YMMDD.Z
+- Plugin version: X.Y.Z.N
 
 ### Changes Made
 - Added keywords: X, Y, Z

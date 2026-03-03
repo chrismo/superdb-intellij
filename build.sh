@@ -301,14 +301,14 @@ function release() {
   if [ -z "$ver" ]; then
     echo "Error: Version required"
     echo "Usage: ./build.sh release <version>"
-    echo "Example: ./build.sh release 0.51222.0"
+    echo "Example: ./build.sh release 0.2.0.0"
     exit 1
   fi
 
-  # Validate version format (pre-release: X.XXXXX.X or post-release: X.X.X.X)
-  if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+  # Validate version format: X.Y.Z.N (e.g., 0.2.0.0)
+  if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "Error: Invalid version format '$ver'"
-    echo "Expected: X.XXXXX.X (e.g., 0.51222.0) or X.X.X.X (e.g., 1.0.0.0)"
+    echo "Expected: X.Y.Z.N (e.g., 0.2.0.0)"
     exit 1
   fi
 

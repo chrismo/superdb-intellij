@@ -218,6 +218,7 @@ public class SuperSQLSyntaxHighlighter extends SyntaxHighlighterBase {
             tokenType.equals(SuperSQLTypes.BIGINT) ||
             tokenType.equals(SuperSQLTypes.BOOLEAN) ||
             tokenType.equals(SuperSQLTypes.BYTEA) ||
+            tokenType.equals(SuperSQLTypes.CHARACTER) ||
             tokenType.equals(SuperSQLTypes.CHAR) ||
             tokenType.equals(SuperSQLTypes.CIDR) ||
             tokenType.equals(SuperSQLTypes.FLOAT) ||

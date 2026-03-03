@@ -276,6 +276,7 @@ IP6_NET={IP6}"/"{DIGIT}+
   [Bb][Ii][Gg][Ii][Nn][Tt]           { return BIGINT; }
   [Bb][Oo][Oo][Ll][Ee][Aa][Nn]       { return BOOLEAN; }
   [Bb][Yy][Tt][Ee][Aa]               { return BYTEA; }
+  [Cc][Hh][Aa][Rr][Aa][Cc][Tt][Ee][Rr] { return CHARACTER; }
   [Cc][Hh][Aa][Rr]                   { return CHAR; }
   [Cc][Ii][Dd][Rr]                   { return CIDR; }
   [Ff][Ll][Oo][Aa][Tt]               { return FLOAT; }
