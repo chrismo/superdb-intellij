@@ -48,3 +48,5 @@ src/main/gen/
 src/main/resources/lsp/superdb-lsp*
 src/main/resources/lsp/super-lsp*
 src/main/resources/lsp/VERSION
+### Claude Code ###
+.claude/settings.local.json
