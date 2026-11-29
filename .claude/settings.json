@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew:*)",
+      "Bash(./scripts/analyze-tests.sh:*)",
+      "Bash(./scripts/claude-superdb-test.sh:*)",
+      "Bash(./scripts/download-all-platforms.sh:*)",
+      "Bash(./scripts/validate-test-files.sh:*)",
+      "Bash(super:*)",
+      "WebFetch(domain:plugins.jetbrains.com)",
+      "WebFetch(domain:superdb.org)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./scripts/setup-gradle-proxy.sh",
+            "timeout": 30,
+            "statusMessage": "Setting up Gradle proxy..."
+          }
+        ]
+      }
+    ]
+  }
+}
